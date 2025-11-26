@@ -1,17 +1,19 @@
 #include <ncurses.h>
 
+#include <algorithm>
 #include <cassert>
 #include <cstdlib>
 #include <cstring>
 #include <memory>
 
+#include "buffer.hpp"
 #include "command.hpp"
 
 #define KVIM_VERSION_MAJOR 0
 #define KVIM_VERSION_MINOR 0
 #define KVIM_VERSION_PATCH 1
 
-static void editorDrawRows(WINDOW *w) {
+static void editorDrawRows(WINDOW *w, Buffer &b) {
   // Cache current cursor position.
   int x = getcurx(w);
   int y = getcury(w);
@@ -20,18 +22,27 @@ static void editorDrawRows(WINDOW *w) {
   for (int y = 0; y <= maxY; y++)
     mvwaddch(w, y, 0, '~');
 
-  int maxX = getmaxx(w);
-  static const char *verStr = "Kvim editor -- version %d.%d.%d";
-  static const int len = snprintf(nullptr, 0, verStr, KVIM_VERSION_MAJOR,
-                                  KVIM_VERSION_MINOR, KVIM_VERSION_PATCH);
-  mvwprintw(w, maxY / 3, (maxX - len) / 2, verStr, KVIM_VERSION_MAJOR,
-            KVIM_VERSION_MINOR, KVIM_VERSION_PATCH);
+  if (b.rows() < maxY / 3) {
+    int maxX = getmaxx(w);
+    static const char *verStr = "Kvim editor -- version %d.%d.%d";
+    static const int len = snprintf(nullptr, 0, verStr, KVIM_VERSION_MAJOR,
+                                    KVIM_VERSION_MINOR, KVIM_VERSION_PATCH);
+    mvwprintw(w, maxY / 3, (maxX - len) / 2, verStr, KVIM_VERSION_MAJOR,
+              KVIM_VERSION_MINOR, KVIM_VERSION_PATCH);
+  }
+
+  int lastRow = std::min(b.rows(), maxY);
+  for (int y = 0; y < lastRow; y++) {
+    auto str = b.getLineContent(y);
+    mvwprintw(w, y, 2, "%s", str.c_str());
+  }
+
   // Restore original cursor position.
   wmove(w, y, x);
 }
 
-static void editorRefreshScreen(WINDOW *w) {
-  editorDrawRows(w);
+static void editorRefreshScreen(WINDOW *w, Buffer &b) {
+  editorDrawRows(w, b);
   wrefresh(w);
 }
 
@@ -86,11 +97,12 @@ int main(void) {
   // cbreak(); // disable line buffering, but let control commands reach the OS.
   nonl(); // Do not convert ^M to newline.
   noecho();
-  keypad(stdscr, true); // Let getch catch unction keys and arrows.
+  keypad(stdscr, true); // Let getch catch function keys and arrows.
   auto w = stdscr;
+  auto buffer = Buffer();
 
   while (1) {
-    editorRefreshScreen(w);
+    editorRefreshScreen(w, buffer);
     auto cmd = editorProcessKeypress(wgetch(w));
     if (cmd) {
       cmd->execute(w);
