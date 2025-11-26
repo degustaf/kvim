@@ -3,7 +3,9 @@
 #include <cassert>
 #include <cstdlib>
 #include <cstring>
-#include <iostream>
+#include <memory>
+
+#include "command.hpp"
 
 #define KVIM_VERSION_MAJOR 0
 #define KVIM_VERSION_MINOR 0
@@ -33,38 +35,29 @@ static void editorRefreshScreen(WINDOW *w) {
   wrefresh(w);
 }
 
-static void editorProcessKeypress(WINDOW *w) {
-  int c = wgetch(w);
-  int x = getcurx(w);
-  int y = getcury(w);
+static std::unique_ptr<Command> editorProcessKeypress(int c) {
   switch (c) {
   case KEY_LEFT:
-    wmove(w, y, x - 1);
-    break;
+    return std::make_unique<MoveCommand>(0, -1);
   case KEY_RIGHT:
-    wmove(w, y, x + 1);
-    break;
+    return std::make_unique<MoveCommand>(0, 1);
   case KEY_UP:
-    wmove(w, y - 1, x);
-    break;
+    return std::make_unique<MoveCommand>(-1, 0);
   case KEY_DOWN:
-    wmove(w, y + 1, x);
-    break;
+    return std::make_unique<MoveCommand>(1, 0);
   case KEY_NPAGE:
     // TODO
-    break;
+    return nullptr;
   case KEY_PPAGE:
     // TODO
-    break;
+    return nullptr;
   case KEY_HOME:
-    wmove(w, 0, x);
-    break;
+    return std::make_unique<MoveRowCommand>(0);
   case KEY_END:
-    wmove(w, getmaxy(w) - 1, x);
-    break;
+    return std::make_unique<MoveRowCommand>(-1);
   case KEY_DC:
     // TODO
-    // break;
+    return nullptr;
   default: {
     assert(c >= 0);
     const char *ptr = unctrl((chtype)c);
@@ -74,19 +67,17 @@ static void editorProcessKeypress(WINDOW *w) {
     switch (ptr[0]) {
     case '^':
       if (strlen(ptr) == 2 && ptr[1] == 'Q') {
-        endwin();
-        std::cerr << c << "\n";
-        exit(0);
+        return std::make_unique<ExitCommand>();
       }
-      waddch(w, (chtype)c);
-      break;
+      return std::make_unique<CharCommand>(c);
 
     default:
-      waddch(w, (chtype)c);
+      return std::make_unique<CharCommand>(c);
     }
     break;
   }
   }
+  assert(false);
 }
 
 int main(void) {
@@ -100,7 +91,10 @@ int main(void) {
 
   while (1) {
     editorRefreshScreen(w);
-    editorProcessKeypress(w);
+    auto cmd = editorProcessKeypress(wgetch(w));
+    if (cmd) {
+      cmd->execute(w);
+    }
   }
   endwin();
   return 0;

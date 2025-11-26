@@ -1,0 +1,36 @@
+#pragma once
+
+#include <ncurses.h>
+
+struct Command {
+  virtual void execute(WINDOW *w) = 0;
+  // virtual void undo(WINDOW *w) = 0;
+  virtual ~Command() = default;
+};
+
+struct MoveCommand : Command {
+  MoveCommand(int dy, int dx) : dy(dy), dx(dx){};
+  virtual void execute(WINDOW *w) override;
+  virtual ~MoveCommand() = default;
+  int dy;
+  int dx;
+};
+
+struct MoveRowCommand : Command {
+  MoveRowCommand(int y) : y(y){};
+  virtual void execute(WINDOW *w) override;
+  virtual ~MoveRowCommand() = default;
+  int y;
+};
+
+struct ExitCommand : Command {
+  virtual void execute(WINDOW *w) override;
+  virtual ~ExitCommand() = default;
+};
+
+struct CharCommand : Command {
+  CharCommand(chtype c) : c(c){};
+  virtual void execute(WINDOW *w) override;
+  virtual ~CharCommand() = default;
+  chtype c;
+};
