@@ -1,23 +1,17 @@
 #pragma once
 
-#include <memory>
 #include <string>
 #include <vector>
 
 struct Buffer {
   Buffer();
+  Buffer(const char *filename);
 
-  int rows() const { return numrows; };
+  int rows() const { return (int)_rows.size(); };
   std::string getLineContent(int n) const;
 
 private:
-  struct erow {
-    int size;
-    char *chars;
-  };
-
-  int numrows;
-  erow row;
+  std::vector<std::string> _rows;
 };
 
 /*
