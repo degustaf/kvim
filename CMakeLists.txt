@@ -12,7 +12,7 @@ set(CMAKE_TOOLCHAIN_FILE
 )
 
 project(
-    nct
+    kvim
     LANGUAGES C CXX
 )
 
