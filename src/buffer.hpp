@@ -9,6 +9,7 @@ struct Buffer {
 
   int rows() const { return (int)_rows.size(); };
   std::string getLineContent(int n) const;
+  int rowLength(int n) const;
 
 private:
   std::vector<std::string> _rows;

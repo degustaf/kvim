@@ -11,8 +11,13 @@ struct EditorState {
   void editorScroll(void) {
     if (curY < rowOffset) {
       rowOffset = curY;
-    } else if (curY > rowOffset + getmaxy(w)) {
+    } else if (curY >= rowOffset + getmaxy(w)) {
       rowOffset = curY - getmaxy(w) + 1;
+    }
+    if (curX < colOffset) {
+      colOffset = curX;
+    } else if (curX >= colOffset + getmaxx(w)) {
+      colOffset = curX - getmaxx(w) + 1;
     }
   }
 
@@ -21,4 +26,5 @@ struct EditorState {
   int curY = 0;
   int curX = 0;
   int rowOffset = 0;
+  int colOffset = 0;
 };

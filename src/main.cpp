@@ -18,6 +18,7 @@ static void editorDrawRows(EditorState &state) {
   auto w = state.w;
 
   int maxY = getmaxy(w);
+  int maxX = getmaxx(w);
   for (int y = 0; y <= maxY; y++)
     mvwaddch(w, y, 0, '~');
 
@@ -29,15 +30,18 @@ static void editorDrawRows(EditorState &state) {
     mvwprintw(w, maxY / 3, (maxX - len) / 2, verStr, KVIM_VERSION_MAJOR,
               KVIM_VERSION_MINOR, KVIM_VERSION_PATCH);
   } else {
-    int lastRow = std::min(state.b.rows(), maxY);
-    for (int y = 0; y < lastRow; y++) {
+    for (int y = 0; y < maxY; y++) {
       auto str = state.b.getLineContent(state.rowOffset + y);
-      mvwprintw(w, y, 2, "%s", str.c_str());
+      int len = (int)str.size() - state.colOffset;
+      len = std::clamp(len, 0, maxX);
+      if (len > 0) {
+        mvwprintw(w, y, 2, "%s",
+                  str.substr((size_t)state.colOffset, (size_t)len).c_str());
+      }
     }
   }
 
-  // Restore original cursor position.
-  wmove(w, state.curY - state.rowOffset, state.curX);
+  wmove(w, state.curY - state.rowOffset, state.curX - state.colOffset);
 }
 
 static void editorRefreshScreen(EditorState &state) {
