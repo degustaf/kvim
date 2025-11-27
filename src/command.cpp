@@ -1,25 +1,25 @@
 #include "command.hpp"
 
+#include <algorithm>
 #include <cstdlib>
 #include <ncurses.h>
 
-void MoveCommand::execute(WINDOW *w) {
-  int x = getcurx(w);
-  int y = getcury(w);
-  wmove(w, y + dy, x + dx);
+void MoveCommand::execute(EditorState &e) {
+  e.curX = std::clamp(e.curX + dx, 0, getmaxx(e.w) - 1);
+  e.curY = std::clamp(e.curY + dy, 0, e.b.rows() - 1);
 }
 
-void MoveRowCommand::execute(WINDOW *w) {
+void MoveRowCommand::execute(EditorState &e) {
   if (y < 0) {
-    wmove(w, getmaxy(w) + y, getcurx(w));
+    e.curY = e.b.rows() + y;
   } else {
-    wmove(w, y, getcurx(w));
+    e.curY = y;
   }
 }
 
-void ExitCommand::execute(WINDOW *) {
+void ExitCommand::execute(EditorState &) {
   endwin();
   exit(0);
 }
 
-void CharCommand::execute(WINDOW *w) { waddch(w, c); }
+void CharCommand::execute(EditorState &e) { waddch(e.w, c); }
