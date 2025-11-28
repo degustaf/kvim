@@ -5,9 +5,24 @@
 #include <ncurses.h>
 
 void MoveCommand::execute(EditorState &e) {
-  if (e.b.rows() > 0) {
-    e.curY = std::clamp(e.curY + dy, 0, e.b.rows() - 1);
-    e.curX = std::clamp(e.curX + dx, 0, e.b.rowLength(e.curY));
+  auto rows = e.b.rows();
+  if (rows > 0) {
+    e.curY = std::clamp(e.curY + dy, 0, rows - 1);
+
+    e.curX += dx;
+    while (e.curX < 0 && e.curY > 0) {
+      e.curY--;
+      e.curX += e.b.rowLength(e.curY);
+    }
+    if (e.curX < 0)
+      e.curX = 0;
+
+    while (e.curX >= e.b.rowLength(e.curY) && e.curY < rows - 1) {
+      e.curX -= e.b.rowLength(e.curY);
+      e.curY++;
+    }
+    if (e.curX >= e.b.rowLength(e.curY))
+      e.curX = e.b.rowLength(e.curY) - 1;
   }
 }
 

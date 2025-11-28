@@ -41,7 +41,8 @@ static void editorDrawRows(EditorState &state) {
     }
   }
 
-  wmove(w, state.curY - state.rowOffset, state.curX - state.colOffset);
+  // +2 is for the "~ " at the beginning of the row.
+  wmove(w, state.curY - state.rowOffset, state.renderX - state.colOffset + 2);
 }
 
 static void editorRefreshScreen(EditorState &state) {
