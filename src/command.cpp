@@ -1,6 +1,7 @@
 #include "command.hpp"
 
 #include <algorithm>
+#include <cassert>
 #include <cstdlib>
 #include <ncurses.h>
 
@@ -26,12 +27,35 @@ void MoveCommand::execute(EditorState &e) {
   }
 }
 
+void MoveColCommand::execute(EditorState &e) {
+  if (x < 0) {
+    e.curX = e.b.rowLength(e.curY) + x;
+  } else {
+    e.curX = x;
+  }
+}
+
 void MoveRowCommand::execute(EditorState &e) {
   if (y < 0) {
     e.curY = e.b.rows() + y;
   } else {
     e.curY = y;
   }
+}
+
+void MovePageCommand::execute(EditorState &e) {
+  if (y < 0) {
+    assert(y == -1);
+    e.curY = e.rowOffset;
+  } else {
+    e.curY = e.rowOffset + y * getmaxy(e.w) - 1;
+    if (e.curY > e.b.rows())
+      e.curY = e.b.rows();
+  }
+  int times = getmaxy(e.w);
+  if (y < 0)
+    times *= -1;
+  MoveCommand(times, 0).execute(e);
 }
 
 void ExitCommand::execute(EditorState &) {

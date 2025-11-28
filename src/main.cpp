@@ -64,15 +64,13 @@ static std::unique_ptr<Command> editorProcessKeypress(int c) {
   case KEY_DOWN:
     return std::make_unique<MoveCommand>(1, 0);
   case KEY_NPAGE:
-    // TODO
-    return nullptr;
+    return std::make_unique<MovePageCommand>(1);
   case KEY_PPAGE:
-    // TODO
-    return nullptr;
+    return std::make_unique<MovePageCommand>(-1);
   case KEY_HOME:
-    return std::make_unique<MoveRowCommand>(0);
+    return std::make_unique<MoveColCommand>(0);
   case KEY_END:
-    return std::make_unique<MoveRowCommand>(-1);
+    return std::make_unique<MoveColCommand>(-1);
   case KEY_DC:
     // TODO
     return nullptr;

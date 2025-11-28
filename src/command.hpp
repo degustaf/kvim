@@ -18,10 +18,24 @@ struct MoveCommand : Command {
   int dx;
 };
 
+struct MoveColCommand : Command {
+  MoveColCommand(int x) : x(x){};
+  virtual void execute(EditorState &) override;
+  virtual ~MoveColCommand() = default;
+  int x;
+};
+
 struct MoveRowCommand : Command {
   MoveRowCommand(int y) : y(y){};
   virtual void execute(EditorState &) override;
   virtual ~MoveRowCommand() = default;
+  int y;
+};
+
+struct MovePageCommand : Command {
+  MovePageCommand(int y) : y(y){};
+  virtual void execute(EditorState &) override;
+  virtual ~MovePageCommand() = default;
   int y;
 };
 
